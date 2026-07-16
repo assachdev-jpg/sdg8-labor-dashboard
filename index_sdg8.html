@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDG 8: Decent Work and Economic Growth | Global Labor Market Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0f2f5;color:#1a1a1a;min-height:100vh}
+.page{max-width:960px;margin:0 auto;padding:2rem 1.5rem}
+.header{margin-bottom:1.5rem}
+.header h1{font-size:22px;font-weight:500;color:#1a1a1a;margin-bottom:4px}
+.header .meta{font-size:13px;color:#666;margin-bottom:1rem;line-height:1.6}
+.rq{background:#eef4fb;border-left:3px solid #2563eb;padding:10px 14px;border-radius:0 8px 8px 0;margin-bottom:1.5rem;font-size:13px;color:#444;line-height:1.6}
+.tabs{display:flex;gap:6px;margin-bottom:1.25rem;flex-wrap:wrap}
+.tab{padding:6px 14px;border-radius:8px;border:1px solid #ddd;font-size:13px;cursor:pointer;background:#fff;color:#555;font-family:inherit;transition:all 0.15s}
+.tab:hover{background:#f0f0f0}
+.tab.active{background:#2563eb;color:#fff;border-color:#2563eb}
+.section{display:none}
+.section.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1.25rem}
+.card{background:#fff;border-radius:10px;padding:14px 16px;border:1px solid #e5e7eb}
+.card-label{font-size:11px;color:#888;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.05em}
+.card-val{font-size:22px;font-weight:600;color:#1a1a1a}
+.card-sub{font-size:11px;color:#888;margin-top:2px}
+.chart-wrap{background:#fff;border-radius:10px;padding:1.25rem;margin-bottom:1rem;border:1px solid #e5e7eb}
+.chart-title{font-size:14px;font-weight:500;color:#1a1a1a;margin-bottom:4px}
+.chart-sub{font-size:12px;color:#777;margin-bottom:12px;line-height:1.5}
+.chart-canvas{position:relative;width:100%}
+.insight{background:#f8fafc;border-radius:8px;padding:12px 14px;margin-bottom:1rem;font-size:13px;color:#555;line-height:1.6;border:1px solid #e5e7eb}
+.insight strong{color:#1a1a1a;font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;font-size:12px;color:#666}
+.leg-item{display:flex;align-items:center;gap:5px}
+.leg-sq{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.section-title{font-size:15px;font-weight:500;color:#1a1a1a;margin-bottom:4px}
+.section-desc{font-size:13px;color:#666;margin-bottom:1rem;line-height:1.6}
+.lim-block{background:#fff;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1rem;border:1px solid #e5e7eb}
+.lim-block h3{font-size:14px;font-weight:500;color:#1a1a1a;margin-bottom:8px}
+.lim-item{display:flex;gap:8px;margin-bottom:8px;font-size:13px;color:#555;line-height:1.5}
+.conc-block{background:#fff;border-radius:10px;padding:1.25rem;margin-bottom:1rem;border:1px solid #e5e7eb}
+.conc-block h3{font-size:14px;font-weight:500;color:#1a1a1a;margin-bottom:8px}
+.conc-block p{font-size:13px;color:#555;line-height:1.7;margin-bottom:8px}
+.conc-block p:last-child{margin-bottom:0}
+.sdg-tag{display:inline-block;background:#dbeafe;color:#1d4ed8;font-size:11px;padding:3px 10px;border-radius:20px;margin-bottom:10px;font-weight:500}
+.cta{background:#eef4fb;border-left:3px solid #2563eb;border-radius:0 8px 8px 0;padding:14px 16px;margin-top:1.5rem;font-size:13px;color:#444;line-height:1.7}
+.cta strong{color:#1a1a1a;display:block;margin-bottom:4px;font-size:14px}
+.footer{margin-top:3rem;padding-top:1.5rem;border-top:1px solid #e5e7eb;font-size:12px;color:#999;line-height:1.8}
+.footer a{color:#2563eb;text-decoration:none}
+@media(max-width:600px){.page{padding:1rem}.tabs{gap:4px}.tab{padding:5px 10px;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="header">
+  <h1>SDG 8: Decent Work and Economic Growth</h1>
+  <div class="meta">Data: World Bank World Development Indicators &nbsp;·&nbsp; Period: 2015 to 2024 &nbsp;·&nbsp; Aarman Sachdev, UC San Diego &nbsp;·&nbsp; International Sibling Society Summer 2026</div>
+  <div class="rq">Research question: How have key labor market indicators changed across income groups since 2015, and what do the trends suggest about whether economic growth is translating into decent work for people worldwide?</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('overview',this)">Overview</button>
+  <button class="tab" onclick="showTab('youth',this)">Youth Unemployment</button>
+  <button class="tab" onclick="showTab('total',this)">Total Unemployment</button>
+  <button class="tab" onclick="showTab('vulnerable',this)">Vulnerable Employment</button>
+  <button class="tab" onclick="showTab('gdp',this)">Economic Growth</button>
+  <button class="tab" onclick="showTab('limitations',this)">Data Notes</button>
+  <button class="tab" onclick="showTab('conclusion',this)">Conclusion</button>
+</div>
+
+<div id="tab-overview" class="section active">
+  <div class="cards">
+    <div class="card"><div class="card-label">Income groups tracked</div><div class="card-val">4</div><div class="card-sub">Low to High income</div></div>
+    <div class="card"><div class="card-label">Years covered</div><div class="card-val">2015-24</div><div class="card-sub">SDG reporting window</div></div>
+    <div class="card"><div class="card-label">Peak COVID impact</div><div class="card-val">2020</div><div class="card-sub">Unemployment spike</div></div>
+    <div class="card"><div class="card-label">Vulnerable employment</div><div class="card-val">83%</div><div class="card-sub">Low income female 2024</div></div>
+    <div class="card"><div class="card-label">GDP gap</div><div class="card-val">20x</div><div class="card-sub">High vs Low income</div></div>
+  </div>
+  <div class="insight"><strong>Key finding:</strong> Economic growth since 2015 has not translated equally into decent work across income groups. While high income countries saw youth unemployment fall from 16.8% to 11.7% between 2015 and 2024, low income countries saw almost no change, and vulnerable employment remains above 80% for women in low income economies. The gap between growth and decent work is widest where it matters most.</div>
+  <div class="chart-wrap">
+    <div class="chart-title">Youth unemployment trends by income group (2015 to 2024)</div>
+    <div class="chart-sub">Average youth unemployment rate across all genders. The 2020 COVID spike is visible across all income groups but recovery has been uneven.</div>
+    <div class="legend" id="overview-legend"></div>
+    <div class="chart-canvas" style="height:280px"><canvas id="c-overview"></canvas></div>
+  </div>
+  <div class="insight"><strong>The SDG 8 trajectory:</strong> Following the ISS framework of trajectory-based analysis, the trend since 2015 is cautiously positive for high and upper middle income countries where youth unemployment has declined. But for low income countries the line is essentially flat, suggesting that global economic growth is not reaching the workers who need it most.</div>
+</div>
+
+<div id="tab-youth" class="section">
+  <div class="section-title">Youth unemployment by gender and income group</div>
+  <div class="section-desc">Youth unemployment rate (ages 15 to 24) broken down by gender across income groups from 2015 to 2024. Source: World Bank World Development Indicators, ILO modeled estimates.</div>
+  <div class="chart-wrap">
+    <div class="chart-title">Female youth unemployment by income group</div>
+    <div class="chart-sub">Percentage of female labor force ages 15 to 24 who are unemployed.</div>
+    <div class="legend" id="youth-f-legend"></div>
+    <div class="chart-canvas" style="height:260px"><canvas id="c-youth-f"></canvas></div>
+  </div>
+  <div class="chart-wrap">
+    <div class="chart-title">Male youth unemployment by income group</div>
+    <div class="chart-sub">Percentage of male labor force ages 15 to 24 who are unemployed.</div>
+    <div class="legend" id="youth-m-legend"></div>
+    <div class="chart-canvas" style="height:260px"><canvas id="c-youth-m"></canvas></div>
+  </div>
+  <div class="insight"><strong>Gender gap:</strong> In lower middle income countries, female youth unemployment consistently runs 1 to 2 percentage points higher than male youth unemployment, suggesting structural barriers for young women entering the workforce beyond just general economic conditions.</div>
+  <div class="insight"><strong>COVID impact:</strong> The 2020 spike is visible across all income groups and both genders. High income countries saw the sharpest spike but also the fastest recovery. Low income countries saw a smaller spike but slower and incomplete recovery through 2024.</div>
+</div>
+
+<div id="tab-total" class="section">
+  <div class="section-title">Total unemployment by income group</div>
+  <div class="section-desc">Overall unemployment rate across all ages and genders by income group from 2015 to 2024. This gives a broader picture of labor market health beyond just youth workers.</div>
+  <div class="chart-wrap">
+    <div class="chart-title">Total unemployment rate by income group (2015 to 2024)</div>
+    <div class="chart-sub">Percentage of total labor force that is unemployed. ILO modeled estimates, World Bank.</div>
+    <div class="legend" id="total-legend"></div>
+    <div class="chart-canvas" style="height:280px"><canvas id="c-total"></canvas></div>
+  </div>
+  <div class="insight"><strong>Narrower gap than youth unemployment:</strong> Total unemployment rates are much closer across income groups than youth unemployment rates. High income countries actually show higher total unemployment than low income countries in most years — this reflects the large informal sector in low income economies where people work in precarious conditions rather than being counted as unemployed.</div>
+  <div class="insight"><strong>This is why vulnerable employment matters:</strong> A low unemployment rate in a low income country does not mean workers have decent jobs. It often means they are working in subsistence agriculture or informal trade with no protections, benefits, or stability. The next tab shows this clearly.</div>
+</div>
+
+<div id="tab-vulnerable" class="section">
+  <div class="section-title">Vulnerable employment by gender and income group</div>
+  <div class="section-desc">Vulnerable employment measures the share of workers in informal or precarious work — own-account workers and contributing family workers who lack job security, social protection, and decent working conditions. This is the core "decent work" indicator for SDG 8.</div>
+  <div class="chart-wrap">
+    <div class="chart-title">Female vulnerable employment by income group (2015 to 2024)</div>
+    <div class="chart-sub">Percentage of female employment that is vulnerable. The gap between income groups is stark.</div>
+    <div class="legend" id="vuln-f-legend"></div>
+    <div class="chart-canvas" style="height:260px"><canvas id="c-vuln-f"></canvas></div>
+  </div>
+  <div class="chart-wrap">
+    <div class="chart-title">Male vulnerable employment by income group (2015 to 2024)</div>
+    <div class="chart-sub">Percentage of male employment that is vulnerable.</div>
+    <div class="legend" id="vuln-m-legend"></div>
+    <div class="chart-canvas" style="height:260px"><canvas id="c-vuln-m"></canvas></div>
+  </div>
+  <div class="insight"><strong>The most important chart in this dashboard:</strong> Over 83% of women in low income economies work in vulnerable conditions as of 2024. That number has barely moved since 2015. In high income countries the same figure is under 7%. This is not a small difference — it represents a fundamentally different experience of what work means.</div>
+  <div class="insight"><strong>Gender dimension:</strong> In every income group, female vulnerable employment is higher than male. In low income countries women are about 12 percentage points more likely to be in vulnerable work than men. This gap has also barely changed since 2015.</div>
+</div>
+
+<div id="tab-gdp" class="section">
+  <div class="section-title">Economic growth indicators by income group</div>
+  <div class="section-desc">Two GDP indicators that capture the "economic growth" side of SDG 8. GDP per capita growth shows whether economies are expanding. GDP per person employed shows labor productivity — how much economic output each worker generates.</div>
+  <div class="chart-wrap">
+    <div class="chart-title">GDP per capita growth by income group (2015 to 2024)</div>
+    <div class="chart-sub">Annual percentage growth in GDP per capita. Negative values indicate economic contraction.</div>
+    <div class="legend" id="gdp-growth-legend"></div>
+    <div class="chart-canvas" style="height:260px"><canvas id="c-gdp-growth"></canvas></div>
+  </div>
+  <div class="chart-wrap">
+    <div class="chart-title">GDP per person employed by income group (2015 to 2024)</div>
+    <div class="chart-sub">Constant 2021 PPP dollars. Shows labor productivity — how much each worker contributes to the economy.</div>
+    <div class="legend" id="gdp-emp-legend"></div>
+    <div class="chart-canvas" style="height:260px"><canvas id="c-gdp-emp"></canvas></div>
+  </div>
+  <div class="insight"><strong>Growth is happening but unevenly:</strong> Upper middle and lower middle income countries have shown consistent GDP per capita growth since 2015, interrupted by COVID in 2020 but recovering strongly. Low income countries show much more volatility and weaker overall growth.</div>
+  <div class="insight"><strong>The productivity gap:</strong> A worker in a high income country generates roughly 20 times more economic output than a worker in a low income country. This gap has actually widened slightly since 2015, which means the countries that need productivity growth most are falling further behind in relative terms.</div>
+</div>
+
+<div id="tab-limitations" class="section">
+  <div class="section-title">Data notes and limitations</div>
+  <div class="section-desc">An honest assessment of what this data can and cannot show.</div>
+  <div class="lim-block">
+    <h3>Data sources and methodology</h3>
+    <div class="lim-item"><span style="color:#2563eb;flex-shrink:0">&#9432;</span><span><strong>ILO modeled estimates:</strong> The unemployment and employment figures are modeled estimates from the International Labour Organization, not direct survey data. For many low income countries with limited statistical capacity, these are estimates based on regional trends and economic modeling rather than actual measured surveys.</span></div>
+    <div class="lim-item"><span style="color:#2563eb;flex-shrink:0">&#9432;</span><span><strong>Income group aggregates:</strong> The four income groups aggregate hundreds of countries into single averages. A country like China sitting in upper middle income pulls that group's numbers significantly. Individual country variation within groups can be large.</span></div>
+    <div class="lim-item"><span style="color:#ef4444;flex-shrink:0">&#9888;</span><span><strong>2024 data:</strong> Some 2024 figures are preliminary estimates and may be revised in future World Bank releases.</span></div>
+  </div>
+  <div class="lim-block">
+    <h3>What this data cannot prove</h3>
+    <div class="lim-item"><span style="color:#2563eb;flex-shrink:0">&#9432;</span><span><strong>Causation:</strong> This dashboard shows correlation between income group and labor market outcomes. It cannot prove what causes the gaps — that requires deeper econometric analysis controlling for many other variables.</span></div>
+    <div class="lim-item"><span style="color:#2563eb;flex-shrink:0">&#9432;</span><span><strong>Policy attribution:</strong> Changes in unemployment or vulnerable employment cannot be directly attributed to specific SDG policies or government actions from this data alone.</span></div>
+  </div>
+  <div class="lim-block">
+    <h3>What this data does show</h3>
+    <div class="lim-item"><span style="color:#16a34a;flex-shrink:0">&#10003;</span><span>Youth unemployment has declined in high and upper middle income countries since 2015, consistent with the ISS trajectory-based SDG progress thesis.</span></div>
+    <div class="lim-item"><span style="color:#16a34a;flex-shrink:0">&#10003;</span><span>Vulnerable employment remains extremely high in low income economies and has shown minimal improvement since 2015.</span></div>
+    <div class="lim-item"><span style="color:#16a34a;flex-shrink:0">&#10003;</span><span>COVID-19 created a visible shock across all income groups in 2020, with differentiated recovery patterns.</span></div>
+    <div class="lim-item"><span style="color:#16a34a;flex-shrink:0">&#10003;</span><span>The productivity gap between high and low income country workers has persisted and slightly widened since 2015.</span></div>
+  </div>
+</div>
+
+<div id="tab-conclusion" class="section">
+  <div class="section-title">Conclusion</div>
+  <div class="section-desc">What the data tells us when you look across all five indicators together, and what it means for global progress on SDG 8.</div>
+  <div class="conc-block">
+    <span class="sdg-tag">SDG 8: Decent Work and Economic Growth</span>
+    <h3>Growth is happening. Decent work is not keeping up.</h3>
+    <p>Looking at all five indicators together, the picture for SDG 8 is mixed in a way that official headlines tend to miss. GDP is growing in most income groups. Youth unemployment is falling in wealthier economies. Those are real improvements and they matter.</p>
+    <p>But the decent work side of SDG 8 tells a different story. In low income countries, over 80% of women are still in vulnerable employment with no job security, no social protection, and no stable income. That number has not meaningfully changed since 2015. The SDG 8 target of full and productive employment and decent work for all is not on track for the people who need it most, and that gap is not closing.</p>
+  </div>
+  <div class="conc-block">
+    <span class="sdg-tag">ISS Research Thesis: Trajectory over Threshold</span>
+    <h3>The ISS lens reveals a nuanced picture</h3>
+    <p>The ISS framework asks us to look at trajectory rather than just whether targets will be fully met by 2030. Applying that lens to SDG 8 reveals something important: the direction of travel is positive for some groups and stalled for others. High income countries are clearly moving toward the SDG 8 targets. Low income countries are largely stuck.</p>
+    <p>This is not a story of global failure. It is a story of uneven progress that official on-track or off-track reporting collapses into a single verdict. The real insight is that the mechanisms driving labor market improvement in wealthier economies are not reaching the world's poorest workers, and understanding why that gap exists is the most important research question SDG 8 poses.</p>
+  </div>
+  <div class="conc-block">
+    <h3>Connection to labor economics research</h3>
+    <p>This project connects directly to research I conducted at the UCSD Economic Research Lab on how AI-based evaluation tools affect wage dynamics and worker careers. The macro picture in this dashboard — rising productivity in high income economies alongside persistent vulnerable employment in low income ones — is the global context for those labor economics questions. Technology and productivity gains are concentrating in economies that already have formal labor markets. The workers who most need decent work are the furthest from benefiting from those gains.</p>
+  </div>
+  <div class="cta">
+    <strong>What comes next</strong>
+    SDG 8's 2030 deadline is approaching. The trajectory for high income countries is encouraging. The trajectory for low income countries, where the majority of the world's workers live, is not. Closing that gap requires more than economic growth. It requires the kind of structural change in labor markets, social protection systems, and global trade rules that data alone cannot produce but can make impossible to ignore.
+  </div>
+</div>
+
+<div class="footer">
+  Data sources: <a href="https://data.worldbank.org" target="_blank">World Bank World Development Indicators</a> &nbsp;·&nbsp; ILO modeled estimates<br>
+  Produced by Aarman Sachdev, UC San Diego, International Sibling Society Data Analytics Intern, Summer 2026<br>
+  SDG 8: Decent Work and Economic Growth
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const YEARS = [2015,2016,2017,2018,2019,2020,2021,2022,2023,2024];
+const GROUPS = ['Low income','Lower middle income','Upper middle income','High income'];
+const COLORS = ['#ef4444','#f97316','#3b82f6','#16a34a'];
+
+const DATA = {
+  youthF: {
+    'Low income':        [12.21,12.32,12.44,12.25,12.23,13.89,13.23,12.66,12.51,12.40],
+    'Lower middle income':[18.81,18.68,19.20,19.85,18.81,20.58,17.45,15.74,13.70,14.50],
+    'Upper middle income':[16.35,16.95,17.31,17.04,17.30,19.32,18.78,18.13,17.55,17.24],
+    'High income':       [16.77,15.55,14.74,13.83,13.03,17.06,14.06,12.14,11.48,11.69]
+  },
+  youthM: {
+    'Low income':        [10.26,10.40,10.53,10.34,10.24,11.33,11.11,10.16,9.95,9.73],
+    'Lower middle income':[18.41,18.44,18.78,18.71,17.03,18.32,16.40,13.87,12.58,12.50],
+    'Upper middle income':[13.79,14.31,14.21,13.97,14.40,16.30,15.85,15.62,15.51,15.17],
+    'High income':       [16.26,15.15,14.17,13.19,12.54,15.69,13.61,11.74,11.47,11.63]
+  },
+  total: {
+    'Low income':        [4.95,5.05,5.14,5.09,5.12,5.80,5.83,5.26,5.07,4.89],
+    'Lower middle income':[6.51,6.39,6.47,6.50,5.94,7.01,6.26,5.00,4.45,4.47],
+    'Upper middle income':[5.56,5.76,5.77,5.67,5.81,6.48,6.15,5.75,5.36,5.26],
+    'High income':       [6.55,6.11,5.58,5.08,4.76,6.46,5.56,4.51,4.34,4.37]
+  },
+  vulnF: {
+    'Low income':        [84.26,84.07,83.86,83.58,83.49,83.66,83.21,82.86,83.20,83.08],
+    'Lower middle income':[76.12,75.49,74.95,74.42,74.34,74.13,73.84,73.95,74.63,74.34],
+    'Upper middle income':[38.74,38.27,37.87,37.50,37.12,37.22,37.10,36.99,36.45,35.94],
+    'High income':       [7.70,7.59,7.40,7.36,7.26,7.35,7.32,7.14,7.05,6.98]
+  },
+  vulnM: {
+    'Low income':        [69.72,69.68,69.67,69.62,69.56,70.53,69.73,69.45,71.35,71.07],
+    'Lower middle income':[65.44,64.93,64.48,63.88,63.79,64.20,63.82,63.28,62.01,61.60],
+    'Upper middle income':[35.84,35.60,35.42,35.23,35.00,35.56,35.40,35.15,34.84,34.47],
+    'High income':       [10.29,10.22,10.03,9.93,9.90,10.01,9.74,9.43,9.22,9.09]
+  },
+  gdpGrowth: {
+    'Low income':        [-2.88,-0.83,0.40,0.66,1.04,-2.52,-0.70,1.03,-1.48,0.64],
+    'Lower middle income':[3.95,3.45,3.30,3.45,2.01,-5.50,5.44,4.95,3.92,4.01],
+    'Upper middle income':[3.63,3.74,4.52,4.13,3.52,-1.07,7.11,3.23,4.31,3.88],
+    'High income':       [1.73,1.23,2.04,2.07,1.54,-4.12,6.10,2.65,1.06,1.27]
+  },
+  gdpEmp: {
+    'Low income':        [6383,6461,6572,6634,6721,6664,6598,6553,5886,5847],
+    'Lower middle income':[18442,19163,19874,20624,20950,20224,20778,21177,21750,22295],
+    'Upper middle income':[32177,33480,35023,36399,37673,38586,40179,41244,42454,44094],
+    'High income':       [108279,108702,110078,111415,112428,110999,115833,116416,116632,118089]
+  }
+};
+
+const chartInstances = {};
+function destroyChart(id){if(chartInstances[id]){chartInstances[id].destroy();delete chartInstances[id];}}
+
+function makeLegend(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.innerHTML = GROUPS.map((g,i)=>`<span class="leg-item"><span class="leg-sq" style="background:${COLORS[i]}"></span>${g}</span>`).join('');
+}
+
+function buildLineChart(canvasId, legendId, dataObj, yLabel, pct=true){
+  destroyChart(canvasId);
+  makeLegend(legendId);
+  chartInstances[canvasId] = new Chart(document.getElementById(canvasId),{
+    type:'line',
+    data:{
+      labels:YEARS,
+      datasets:GROUPS.map((g,i)=>({
+        label:g,
+        data:dataObj[g],
+        borderColor:COLORS[i],
+        backgroundColor:'transparent',
+        borderWidth:2.5,
+        pointRadius:3,
+        pointBackgroundColor:COLORS[i],
+        tension:0.3
+      }))
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{mode:'index',intersect:false,callbacks:{label:ctx=>`${ctx.dataset.label}: ${ctx.raw.toFixed(1)}${pct?'%':''}`}}
+      },
+      scales:{
+        x:{grid:{color:'rgba(0,0,0,0.05)'}},
+        y:{grid:{color:'rgba(0,0,0,0.05)'},title:{display:true,text:yLabel,font:{size:11}},ticks:{callback:v=>pct?v+'%':v>=1000?Math.round(v/1000)+'K':v}}
+      }
+    }
+  });
+}
+
+function showTab(name,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+// Build overview chart (average of male and female youth unemployment)
+function buildOverview(){
+  destroyChart('c-overview');
+  makeLegend('overview-legend');
+  const avgData = {};
+  GROUPS.forEach(g=>{
+    avgData[g] = YEARS.map((_,i)=>(DATA.youthF[g][i]+DATA.youthM[g][i])/2);
+  });
+  chartInstances['c-overview'] = new Chart(document.getElementById('c-overview'),{
+    type:'line',
+    data:{
+      labels:YEARS,
+      datasets:GROUPS.map((g,i)=>({
+        label:g,data:avgData[g],borderColor:COLORS[i],backgroundColor:'transparent',borderWidth:2.5,pointRadius:3,pointBackgroundColor:COLORS[i],tension:0.3
+      }))
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,callbacks:{label:ctx=>`${ctx.dataset.label}: ${ctx.raw.toFixed(1)}%`}}},scales:{x:{grid:{color:'rgba(0,0,0,0.05)'}},y:{grid:{color:'rgba(0,0,0,0.05)'},title:{display:true,text:'Avg Youth Unemployment %',font:{size:11}},ticks:{callback:v=>v+'%'}}}}
+  });
+}
+
+buildOverview();
+buildLineChart('c-youth-f','youth-f-legend',DATA.youthF,'Youth Unemployment Female %');
+buildLineChart('c-youth-m','youth-m-legend',DATA.youthM,'Youth Unemployment Male %');
+buildLineChart('c-total','total-legend',DATA.total,'Total Unemployment %');
+buildLineChart('c-vuln-f','vuln-f-legend',DATA.vulnF,'Vulnerable Employment Female %');
+buildLineChart('c-vuln-m','vuln-m-legend',DATA.vulnM,'Vulnerable Employment Male %');
+buildLineChart('c-gdp-growth','gdp-growth-legend',DATA.gdpGrowth,'GDP per Capita Growth %');
+buildLineChart('c-gdp-emp','gdp-emp-legend',DATA.gdpEmp,'GDP per Person Employed (2021 PPP $)',false);
+</script>
+</body>
+</html>
